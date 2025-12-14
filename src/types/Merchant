@@ -1,0 +1,10 @@
+import { Country } from "./Country";
+import { Project } from "./Project";
+
+export interface Merchant {
+  id_merchant: number;
+  name: string;
+  industry: string;
+  countries: Country[];
+  projects: Project[];
+}

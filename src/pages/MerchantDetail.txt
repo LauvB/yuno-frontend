@@ -1,0 +1,201 @@
+import { useParams, useNavigate } from "react-router-dom";
+import MyBadage, { type Stage } from "../components/MyBadage";
+
+// ===== MOCK DATA (ALIGNED WITH DB) =====
+const merchant = {
+  id_merchant: 1,
+  name: "Zoop",
+  industry: "Ecommerce",
+  countries: ["CO", "MX"],
+};
+
+const projects = [
+  {
+    id_project: 101,
+    name: "Zoop Checkout LATAM",
+    project_type: "NEW_IMPLEMENTATION",
+    project_phase: "Integration",
+    start_date: "2025-03-01",
+    go_live_date: "2025-04-01",
+    owner: {
+      name: "Laura Beltrán",
+      role: "PM",
+      area: "TECH",
+    },
+  },
+];
+
+const meetings = [
+  {
+    id_meeting: 1,
+    project_id: 101,
+    created_at: "2025-03-02",
+    meeting_type: "VIDEO_CALL",
+    summary: "Kickoff técnico con el equipo de Zoop",
+    phase: "Sales",
+  },
+  {
+    id_meeting: 2,
+    project_id: 101,
+    created_at: "2025-03-10",
+    meeting_type: "VIDEO_CALL",
+    summary: "Definición de métodos de pago y países",
+    phase: "Integration",
+  },
+];
+
+const projectInfos = [
+  {
+    id_info: 1,
+    phase: "Sales",
+    title: "Acuerdo comercial inicial",
+    description: "Se acuerda operar en CO y MX con tarjetas y PSE",
+    details: [
+      {
+        id_detail: 1,
+        detail_type: "COMMERCIAL_AGREEMENT",
+        detail: "PSE obligatorio para Colombia",
+      },
+    ],
+  },
+  {
+    id_info: 2,
+    phase: "Integration",
+    title: "Requerimientos técnicos",
+    description: "Definición de SDK, webhooks y límites de riesgo",
+    details: [
+      {
+        id_detail: 2,
+        detail_type: "TECHNICAL_REQUIREMENT",
+        detail: "Uso del SDK de Yuno",
+      },
+      {
+        id_detail: 3,
+        detail_type: "RISK",
+        detail: "Límite de $1,000 USD por transacción en CO",
+      },
+    ],
+  },
+];
+
+const phases: Stage[] = ["Sales", "Integration", "Live", "Support", "Other"];
+
+export default function MerchantDetail() {
+  const { merchantId } = useParams();
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-indigo-50 p-6">
+      <button
+        onClick={() => navigate(-1)}
+        className="text-indigo-600 font-medium mb-4 cursor-pointer"
+      >
+        ← Volver al Dashboard
+      </button>
+
+      {/* HEADER */}
+      <div className="bg-white rounded-xl p-4 shadow-sm mb-6">
+        <h1 className="text-2xl font-bold">{merchant.name}</h1>
+        <p className="text-sm text-gray-500">{merchant.industry}</p>
+        <div className="flex gap-2 mt-2">
+          {merchant.countries.map((c) => (
+            <MyBadage key={c} label={c} stage="Other" />
+          ))}
+        </div>
+      </div>
+
+      {/* PROJECTS */}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold mb-3">Proyectos</h2>
+
+        {projects.map((project) => (
+          <div
+            key={project.id_project}
+            className="bg-white p-4 rounded-xl shadow-sm mb-3"
+          >
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="font-medium">{project.name}</p>
+                <p className="text-sm text-gray-500">
+                  Tipo: {project.project_type}
+                </p>
+                <p className="text-sm text-gray-500">
+                  Encargado: {project.owner.name} ({project.owner.role})
+                </p>
+                <p className="text-sm text-gray-500">
+                  Inicio: {project.start_date}
+                </p>
+                <p className="text-sm text-gray-500">
+                  Go-Live: {project.go_live_date}
+                </p>
+              </div>
+              <MyBadage
+                label={project.project_phase}
+                stage={project.project_phase as Stage}
+              />
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* TIMELINE POR FASE */}
+      <section>
+        <h2 className="text-lg font-semibold mb-4">
+          Memoria del Proyecto por Fases
+        </h2>
+
+        {phases.map((phase) => (
+          <div key={phase} className="mb-6">
+            <h3 className="font-semibold text-indigo-600 mb-3">{phase}</h3>
+
+            {/* MEETINGS */}
+            {meetings
+              .filter((m) => m.phase === phase)
+              .map((meeting) => (
+                <div
+                  key={meeting.id_meeting}
+                  className="bg-white p-3 rounded-lg mb-2 border-l-4 border-indigo-400"
+                >
+                  <p className="text-sm text-gray-500">
+                    📅 {meeting.created_at} — {meeting.meeting_type}
+                  </p>
+                  <p className="font-medium">{meeting.summary}</p>
+                </div>
+              ))}
+
+            {/* PROJECT INFO */}
+            {projectInfos
+              .filter((info) => info.phase === phase)
+              .map((info) => (
+                <div
+                  key={info.id_info}
+                  className="bg-white p-4 rounded-lg mb-3 border-l-4 border-indigo-600"
+                >
+                  <p className="font-semibold">{info.title}</p>
+                  <p className="text-sm text-gray-600 mb-2">
+                    {info.description}
+                  </p>
+
+                  {info.details.map((detail) => (
+                    <div
+                      key={detail.id_detail}
+                      className="text-sm bg-indigo-50 p-2 rounded mb-1"
+                    >
+                      <strong>{detail.detail_type}:</strong> {detail.detail}
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+            {meetings.filter((m) => m.phase === phase).length === 0 &&
+              projectInfos.filter((i) => i.phase === phase).length === 0 && (
+                <p className="text-sm text-gray-400 italic">
+                  No hay registros en esta fase
+                </p>
+              )}
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
